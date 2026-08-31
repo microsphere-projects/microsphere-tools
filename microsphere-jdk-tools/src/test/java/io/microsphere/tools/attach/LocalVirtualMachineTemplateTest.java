@@ -8,6 +8,7 @@ import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.VirtualMachineManager;
 import com.sun.jdi.connect.Connector;
 import com.sun.tools.attach.AttachNotSupportedException;
+import com.sun.tools.attach.VirtualMachineDescriptor;
 import com.sun.tools.attach.spi.AttachProvider;
 import org.junit.jupiter.api.Test;
 
@@ -55,6 +56,13 @@ public class LocalVirtualMachineTemplateTest {
         List<VirtualMachine> connectedVirtualMachines = virtualMachineManager.connectedVirtualMachines();
         assertFalse(allConnectors.isEmpty());
         assertTrue(connectedVirtualMachines.isEmpty());
+    }
+
+    @Test
+    public void test1() {
+        for (VirtualMachineDescriptor descriptor : com.sun.tools.attach.VirtualMachine.list()) {
+            System.out.println(descriptor);
+        }
     }
 
 }
