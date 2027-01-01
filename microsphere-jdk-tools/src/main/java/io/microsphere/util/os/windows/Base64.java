@@ -1,10 +1,25 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.util.os.windows;
 
 /**
  * Static methods for translating Base64 encoded strings to byte arrays and vice-versa.
  *
  * @author Josh Bloch
- * @version 1.7, 11/17/05
  * @see java.util.prefs.Preferences
  * @since 1.4
  */
@@ -93,7 +108,7 @@ class Base64 {
     /**
      * Translates the specified Base64 string (as per Preferences.get(byte[])) into a byte array.
      *
-     * @throw IllegalArgumentException if <tt>s</tt> is not a valid Base64 string.
+     * @throws IllegalArgumentException if {@code s} is not a valid Base64 string.
      */
     static byte[] base64ToByteArray(String s) {
         return base64ToByteArray(s, false);
@@ -102,7 +117,7 @@ class Base64 {
     /**
      * Translates the specified "alternate representation" Base64 string into a byte array.
      *
-     * @throw IllegalArgumentException or ArrayOutOfBoundsException if <tt>s</tt> is not a valid alternate
+     * @throws IllegalArgumentException or ArrayIndexOutOfBoundsException if {@code s} is not a valid alternate
      * representation Base64 string.
      */
     static byte[] altBase64ToByteArray(String s) {
@@ -160,7 +175,7 @@ class Base64 {
      * Translates the specified character, which is assumed to be in the "Base 64 Alphabet" into its equivalent 6-bit
      * positive integer.
      *
-     * @throw IllegalArgumentException or ArrayOutOfBoundsException if c is not in the Base64 Alphabet.
+     * @throws IllegalArgumentException or ArrayIndexOutOfBoundsException if c is not in the Base64 Alphabet.
      */
     private static int base64toInt(char c, byte[] alphaToInt) {
         int result = alphaToInt[c];
@@ -199,4 +214,3 @@ class Base64 {
             51, 22, 23, 24, 25
     };
 }
-

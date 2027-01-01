@@ -20,19 +20,23 @@ import javax.annotation.processing.Processor;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
-import javax.tools.StandardLocation;
-import javax.tools.ToolProvider;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.singleton;
+import static javax.tools.StandardLocation.CLASS_OUTPUT;
+import static javax.tools.StandardLocation.SOURCE_OUTPUT;
+import static javax.tools.ToolProvider.getSystemJavaCompiler;
 
 /**
  * The Java Compiler
+ *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public class Compiler {
 
@@ -54,10 +58,10 @@ public class Compiler {
 
     public Compiler(File sourceDirectory, File targetDirectory) throws IOException {
         this.sourceDirectory = sourceDirectory;
-        this.javaCompiler = ToolProvider.getSystemJavaCompiler();
+        this.javaCompiler = getSystemJavaCompiler();
         this.javaFileManager = javaCompiler.getStandardFileManager(null, null, null);
-        this.javaFileManager.setLocation(StandardLocation.CLASS_OUTPUT, Collections.singleton(targetDirectory));
-        this.javaFileManager.setLocation(StandardLocation.SOURCE_OUTPUT, Collections.singleton(targetDirectory));
+        this.javaFileManager.setLocation(CLASS_OUTPUT, singleton(targetDirectory));
+        this.javaFileManager.setLocation(SOURCE_OUTPUT, singleton(targetDirectory));
     }
 
     private static File defaultSourceDirectory() {
@@ -106,7 +110,6 @@ public class Compiler {
     public boolean compile(Class<?>... sourceClasses) {
         JavaCompiler.CompilationTask task = javaCompiler.getTask(null, this.javaFileManager, null,
                 asList("-parameters", "-Xlint:unchecked", "-nowarn", "-Xlint:deprecation"),
-//                null,
                 null, getJavaFileObjects(sourceClasses));
         if (!processors.isEmpty()) {
             task.setProcessors(processors);

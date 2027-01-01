@@ -22,7 +22,10 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 
 /**
- * The Compiler test case
+ * The test case for {@link Compiler}
+ *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
  */
 public class CompilerTest {
 
@@ -32,4 +35,3 @@ public class CompilerTest {
         compiler.compile(LocalVirtualMachineTemplateTest.class);
     }
 }
-

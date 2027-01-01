@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.tools.attach;
 
 import com.sun.tools.attach.VirtualMachine;
@@ -7,24 +23,24 @@ import java.io.IOException;
 /**
  * {@link VirtualMachine} Callback
  *
+ * @param <V>
+ *         the type of {@link VirtualMachine}
  * @param <T>
- *         the type of execution callback
- * @author <a href="mailto:mercyblitz@gmail.com">Mercy<a/>
- * @version 1.0.0
+ *         the type of execution result
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @see VirtualMachine
  * @since 1.0.0
  */
 public interface VirtualMachineCallback<V extends VirtualMachine, T> {
 
-
     /**
      * Get called by {@link VirtualMachineTemplate#execute(VirtualMachineCallback)}
      *
      * @param virtualMachine
-     *         {@link VirtualMachine}
-     * @return execution result
+     *         the attached {@link VirtualMachine}
+     * @return the execution result
      * @throws IOException
-     *         If It's failed to execute some command on virtualMachine , {@link IOException} will be thrown.
+     *         if it fails to execute a command on the virtual machine
      */
     T doInVirtualMachine(V virtualMachine) throws IOException;
 }

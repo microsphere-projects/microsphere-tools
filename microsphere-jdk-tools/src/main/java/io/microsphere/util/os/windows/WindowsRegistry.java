@@ -1,5 +1,18 @@
-/**
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
  *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package io.microsphere.util.os.windows;
 
@@ -15,48 +28,52 @@ import static io.microsphere.util.StringUtils.replace;
 import static io.microsphere.util.StringUtils.substringAfter;
 import static io.microsphere.util.SystemUtils.IS_OS_WINDOWS;
 import static io.microsphere.util.SystemUtils.JAVA_SPECIFICATION_VERSION;
+import static io.microsphere.util.os.windows.Base64.altBase64ToByteArray;
+import static io.microsphere.util.os.windows.Base64.byteArrayToAltBase64;
+import static java.lang.Integer.parseInt;
+import static java.lang.Integer.toHexString;
+import static java.lang.System.arraycopy;
+import static java.lang.Thread.sleep;
 
 /**
- * {@link WindowsRegistry}
+ * The accessor of the Windows Registry
  *
- * @author <a href="mailto:mercyblitz@gmail.com">Mercy<a/>
- * @version 1.0.0
- * @see WindowsRegistry
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
  */
 public final class WindowsRegistry {
 
     /**
-     * Windows handles to <tt>HKEY_CURRENT_USER</tt> and <tt>HKEY_LOCAL_MACHINE</tt> hives.
+     * Windows handles to {@code HKEY_CURRENT_USER} and {@code HKEY_LOCAL_MACHINE} hives.
      */
     private static final int HKEY_CURRENT_USER = 0x80000001;
     private static final int HKEY_LOCAL_MACHINE = 0x80000002;
     /**
-     * Mount point for <tt>Preferences</tt>'  user root.
+     * Mount point for {@code Preferences}' user root.
      */
     private static final int USER_ROOT_NATIVE_HANDLE = HKEY_CURRENT_USER;
     /**
-     * Mount point for <tt>Preferences</tt>'  system root.
+     * Mount point for {@code Preferences}' system root.
      */
     private static final int SYSTEM_ROOT_NATIVE_HANDLE = HKEY_LOCAL_MACHINE;
     /**
-     * Windows注册表 <tt>HKEY_CURRENT_USER</tt> 单体对象
+     * The singleton Windows Registry instance for {@code HKEY_CURRENT_USER}
      */
     private static final WindowsRegistry CURRENT_USER = new WindowsRegistry(USER_ROOT_NATIVE_HANDLE);
     /**
-     * Windows注册表<tt>HKEY_LOCAL_MACHINE</tt>单体对象
+     * The singleton Windows Registry instance for {@code HKEY_LOCAL_MACHINE}
      */
     private static final WindowsRegistry LOCAL_MACHINE = new WindowsRegistry(SYSTEM_ROOT_NATIVE_HANDLE);
     /**
-     * Maximum byte-encoded relativePath length for Windows native functions, ending <tt>null</tt> character not
-     * included.
+     * Maximum byte-encoded relative path length for Windows native functions, excluding the terminating
+     * {@code null} character.
      */
     private static final int MAX_WINDOWS_PATH_LENGTH = 256;
-    /*  Windows error codes. */
+    /* Windows error codes. */
     private static final int ERROR_SUCCESS = 0;
     private static final int ERROR_FILE_NOT_FOUND = 2;
     private static final int ERROR_ACCESS_DENIED = 5;
-    /* Constants used to interpret returns of native functions    */
+    /* Constants used to interpret returns of native functions */
     private static final int NATIVE_HANDLE = 0;
     private static final int ERROR_CODE = 1;
     private static final int SUBKEYS_NUMBER = 0;
@@ -115,7 +132,7 @@ public final class WindowsRegistry {
         }
     }
 
-    final private int rootNativeHandle;
+    private final int rootNativeHandle;
     /**
      * BackingStore availability flag.
      */
@@ -174,7 +191,6 @@ public final class WindowsRegistry {
         return invokeMethod(WindowsRegFlushKey, hKey);
     }
 
-
     /**
      * Java wrapper for Windows registry API RegQueryValueEx()
      */
@@ -203,7 +219,6 @@ public final class WindowsRegistry {
         return invokeMethod(WindowsRegQueryInfoKey, hKey);
     }
 
-
     /**
      * Retries RegOpenKey() MAX_ATTEMPTS times before giving up.
      */
@@ -221,7 +236,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -246,7 +261,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -271,7 +286,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -285,7 +300,6 @@ public final class WindowsRegistry {
         return result;
     }
 
-
     /**
      * Retries RegSetValueEx() MAX_ATTEMPTS times before giving up.
      */
@@ -298,7 +312,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -323,7 +337,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -355,7 +369,7 @@ public final class WindowsRegistry {
             long sleepTime = INIT_SLEEP_TIME;
             for (int i = 0; i < MAX_ATTEMPTS; i++) {
                 try {
-                    Thread.sleep(sleepTime);
+                    sleep(sleepTime);
                 } catch (InterruptedException e) {
                     return result;
                 }
@@ -388,7 +402,7 @@ public final class WindowsRegistry {
 //            long sleepTime = INIT_SLEEP_TIME;
 //            for (int i = 0; i < MAX_ATTEMPTS; i++) {
 //                try {
-//                    Thread.sleep(sleepTime);
+//                    sleep(sleepTime);
 //                } catch (InterruptedException e) {
 //                    return result;
 //                }
@@ -446,7 +460,7 @@ public final class WindowsRegistry {
 
     private static String toJavaAlt64Name(String windowsName) {
         byte[] byteBuffer =
-                Base64.altBase64ToByteArray(windowsName.substring(2));
+                altBase64ToByteArray(windowsName.substring(2));
         StringBuffer result = new StringBuffer();
         for (int i = 0; i < byteBuffer.length; i++) {
             int firstbyte = (byteBuffer[i++] & 0xff);
@@ -459,12 +473,12 @@ public final class WindowsRegistry {
     /**
      * Converts value's or node's name to its Windows representation as a byte-encoded string. Two encodings, simple and
      * altBase64 are used.
-     * <p/>
+     * <p>
      * <i>Simple</i> encoding is used, if java string does not contain any characters less, than 0x0020, or greater,
      * than 0x007f. Simple encoding adds "/" character to capital letters, i.e. "A" is encoded as "/A". Character '\' is
      * encoded as '//', '/' is encoded as '\'. The constructed string is converted to byte array by truncating the
-     * highest byte and adding the terminating <tt>null</tt> character.
-     * <p/>
+     * highest byte and adding the terminating {@code null} character.
+     * <p>
      * <i>altBase64</i>  encoding is used, if java string does contain at least one character less, than 0x0020, or
      * greater, than 0x007f. This encoding is marked by setting first two bytes of the Windows string to '/!'. The java
      * name is then encoded using byteArrayToAltBase64() method from Base64 class.
@@ -505,7 +519,7 @@ public final class WindowsRegistry {
         }
 
         return stringToByteArray(
-                "/!" + Base64.byteArrayToAltBase64(javaNameArray));
+                "/!" + byteArrayToAltBase64(javaNameArray));
     }
 
     /**
@@ -526,7 +540,7 @@ public final class WindowsRegistry {
                     if (windowsName.length() < i + 6) {
                         break;
                     } else {
-                        ch = (char) Integer.parseInt
+                        ch = (char) parseInt
                                 (windowsName.substring(i + 2, i + 6), 16);
                         i += 5;
                     }
@@ -560,7 +574,7 @@ public final class WindowsRegistry {
             if ((ch < 0x0020) || (ch > 0x007f)) {
                 // write \udddd
                 windowsName.append("/u");
-                String hex = Integer.toHexString(javaName.charAt(i));
+                String hex = toHexString(javaName.charAt(i));
                 StringBuffer hex4 = new StringBuffer(hex);
                 hex4.reverse();
                 int len = 4 - hex4.length();
@@ -607,10 +621,10 @@ public final class WindowsRegistry {
     }
 
     /**
-     * Get Windows Registry <tt>HKEY_CURRENT_USER</tt> Singleton
+     * Get the singleton Windows Registry instance for {@code HKEY_CURRENT_USER}
      *
-     * @return non-null return
-     * @throws UnsupportedOperationException If Non-Windows OS executes current method
+     * @return the singleton Windows Registry instance
+     * @throws UnsupportedOperationException if a non-Windows OS executes this method
      */
     public static WindowsRegistry currentUser() throws UnsupportedOperationException {
         if (!IS_OS_WINDOWS) {
@@ -628,7 +642,7 @@ public final class WindowsRegistry {
      */
     private byte[] windowsAbsolutePath(String relativePath) {
         String resolvedPath = replace(relativePath, PathConstants.SLASH, PathConstants.BACK_SLASH);
-        resolvedPath = replace(relativePath, PathConstants.BACK_SLASH + PathConstants.BACK_SLASH, PathConstants.BACK_SLASH);
+        resolvedPath = replace(resolvedPath, PathConstants.BACK_SLASH + PathConstants.BACK_SLASH, PathConstants.BACK_SLASH);
         if (resolvedPath.startsWith(PathConstants.BACK_SLASH)) {
             resolvedPath = substringAfter(resolvedPath, PathConstants.BACK_SLASH);
         }
@@ -669,7 +683,7 @@ public final class WindowsRegistry {
             if (result[ERROR_CODE] != ERROR_SUCCESS) {
                 result[NATIVE_HANDLE] = NULL_NATIVE_HANDLE;
                 if (result[ERROR_CODE] == ERROR_ACCESS_DENIED) {
-                    throw new SecurityException("Could not open windows " + "registry node " + byteArrayToString(windowsAbsolutePath) + " at root 0x" + Integer.toHexString(rootNativeHandle()) + ": Access denied");
+                    throw new SecurityException("Could not open windows " + "registry node " + byteArrayToString(windowsAbsolutePath) + " at root 0x" + toHexString(rootNativeHandle()) + ": Access denied");
                 }
             }
             return result[NATIVE_HANDLE];
@@ -713,12 +727,12 @@ public final class WindowsRegistry {
             }
             // Split the relativePath and do the recursion
             byte[] nextRelativeRoot = new byte[separatorPosition + 1];
-            System.arraycopy(windowsRelativePath, 0, nextRelativeRoot, 0,
+            arraycopy(windowsRelativePath, 0, nextRelativeRoot, 0,
                     separatorPosition);
             nextRelativeRoot[separatorPosition] = 0;
             byte[] nextRelativePath = new byte[windowsRelativePath.length -
                     separatorPosition - 1];
-            System.arraycopy(windowsRelativePath, separatorPosition + 1,
+            arraycopy(windowsRelativePath, separatorPosition + 1,
                     nextRelativePath, 0, nextRelativePath.length);
             int nextNativeHandle = openKey(nativeHandle, nextRelativeRoot,
                     mask1, mask2);
@@ -733,22 +747,20 @@ public final class WindowsRegistry {
     }
 
     /**
-     * Closes Windows registry key. Logs a warning if Windows registry is unavailable.
+     * Closes the Windows registry key.
      *
      * @param nativeHandle key's Windows registry handle.
      */
     private void closeKey(int nativeHandle) {
-        int result = WindowsRegCloseKey(nativeHandle);
-        if (result != ERROR_SUCCESS) {
-        }
+        WindowsRegCloseKey(nativeHandle);
     }
 
     /**
-     * Set specified registry item in relative path
+     * Set the specified registry item in the given relative path
      *
      * @param relativePath relative path
      * @param name         registry item name
-     * @param value        the value of registry item
+     * @param value        the value of the registry item
      */
     public void set(String relativePath, String name, String value) {
         int nativeHandle = openKey(relativePath, KEY_SET_VALUE, KEY_SET_VALUE);
@@ -764,11 +776,11 @@ public final class WindowsRegistry {
     }
 
     /**
-     * Get the value of  registry item in  specified relative path
+     * Get the value of the registry item in the given relative path
      *
      * @param relativePath relative path
      * @param name         registry item name
-     * @return <code>null</code> if not found
+     * @return {@code null} if not found
      */
     public String get(String relativePath, String name) {
         int nativeHandle = openKey(relativePath, KEY_QUERY_VALUE, KEY_QUERY_VALUE);
@@ -785,7 +797,7 @@ public final class WindowsRegistry {
     }
 
     /**
-     * remove specified registry item in relative path
+     * Remove the specified registry item in the given relative path
      *
      * @param relativePath relative path
      * @param name         registry item name
@@ -803,9 +815,9 @@ public final class WindowsRegistry {
     }
 
     /**
-     * Flush specified registry item in relative path
+     * Flush the specified registry item in the given relative path
      *
-     * @param relativePath 路径
+     * @param relativePath relative path
      */
     public void flush(String relativePath) {
         int nativeHandle = openKey(relativePath, KEY_SET_VALUE, KEY_SET_VALUE);

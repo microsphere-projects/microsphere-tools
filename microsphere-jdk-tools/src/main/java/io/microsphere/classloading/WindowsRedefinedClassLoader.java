@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.classloading;
 
 import io.microsphere.io.IOUtils;
@@ -31,7 +47,7 @@ import static io.microsphere.util.StringUtils.split;
  * The customized ClassLoader under Windows operating system to solve the case-insensitive
  * problem of the specified class (list) in the Class Path
  *
- * @author <a href="mailto:mercyblitz@gmail.com">Mercy<a/>
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
  */
 class WindowsRedefinedClassLoader extends URLClassLoader {
@@ -40,7 +56,7 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
 
     private static final Logger logger = getLogger(WindowsRedefinedClassLoader.class);
 
-    private static final Charset charset = StandardCharsets.UTF_8;
+    private static final Charset CHARSET = StandardCharsets.UTF_8;
 
     /**
      * Class name as key and class resource directory URL as value
@@ -75,10 +91,10 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
             String classFileName = metadata.simpleClassName + ".class";
             // Because the Windows file system is not sensitive to the file name, the class file is obtained by directory file filtering
             File[] files = packageDirectory.listFiles(file -> classFileName.equals(file.getName()));
-            if (files.length == 1) {
+            if (files != null && files.length == 1) {
                 File classFile = files[0];
                 if (logger.isTraceEnabled()) {
-                    logger.trace("Class[name: {}] file [name: {}] found in Package directory [path: {}], about to execute ClassLoader.defineClass",
+                    logger.trace("Class[name: {}] file [name: {}] found in package directory [path: {}], about to define the class",
                             className, classFileName, packageDirectory.getAbsolutePath());
                 }
                 try (FileInputStream inputStream = new FileInputStream(classFile)) {
@@ -98,7 +114,6 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
 
         return result;
     }
-
 
     private void loadRedefinedClassMetadata(ClassLoader classLoader) {
         if (!isEmpty(redefinedClassMetadata)) {
@@ -125,7 +140,7 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
                 URL packageResource = packageResources.nextElement();
                 if (!"file".equalsIgnoreCase(packageResource.getProtocol())) {
                     if (logger.isTraceEnabled()) {
-                        logger.trace("Class [name: {}] is located in a non-file system directory [path: {}], RedefinedClassMetadata does not need to be processed!",
+                        logger.trace("Class [name: {}] is located in a non-file system directory [path: {}], redefined class metadata does not need to be processed!",
                                 className, packageResource);
                     }
                     continue;
@@ -134,8 +149,8 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
                 packageDirectories.add(packageDirectory);
             }
         } catch (IOException e) {
-            logger.error("The package resource [path: {}] for class [Name: {}] cannot be read by the classloader",
-                    className, packageRelativePath);
+            logger.error("The package resource [path: {}] for class [name: {}] cannot be read by the class loader!",
+                    packageRelativePath, className);
         }
 
         if (packageDirectories.isEmpty()) {
@@ -160,13 +175,13 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
             while (resources.hasMoreElements()) {
                 URL resource = resources.nextElement();
                 try (InputStream inputStream = resource.openStream()) {
-                    String configContent = IOUtils.toString(inputStream, charset);
+                    String configContent = IOUtils.toString(inputStream, CHARSET);
                     String[] classNames = split(configContent, LINE_SEPARATOR);
                     addAll(redefinedClassNames, classNames);
                 }
             }
         } catch (IOException e) {
-            throw new IllegalStateException(format("Windows redefinition class manifest file] [- {}] read failed!", resourceName), e);
+            throw new IllegalStateException(format("The Windows redefined classes manifest [resource: {}] cannot be read!", resourceName), e);
         }
         return redefinedClassNames;
     }
@@ -183,7 +198,8 @@ class WindowsRedefinedClassLoader extends URLClassLoader {
 
         private String simpleClassName;
 
-        private List<File> packageDirectories; // Multiple Classpaths of the companion package name may exist
+        // Multiple class paths of the same package name may exist
+        private List<File> packageDirectories;
 
     }
 }
