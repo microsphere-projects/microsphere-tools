@@ -21,6 +21,8 @@ import com.sun.tools.attach.VirtualMachine;
 
 import java.io.IOException;
 
+import static com.sun.tools.attach.VirtualMachine.attach;
+
 /**
  * {@link VirtualMachine} Template Class
  *
@@ -65,7 +67,7 @@ public class VirtualMachineTemplate {
         VirtualMachine virtualMachine = null;
         T result = null;
         try {
-            virtualMachine = VirtualMachine.attach(processId);
+            virtualMachine = attach(processId);
             result = callback.doInVirtualMachine((V) virtualMachine);
         } finally {
             if (virtualMachine != null) {

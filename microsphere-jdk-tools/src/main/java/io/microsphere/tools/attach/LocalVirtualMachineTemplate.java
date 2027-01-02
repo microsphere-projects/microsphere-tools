@@ -18,6 +18,7 @@ package io.microsphere.tools.attach;
 
 import java.lang.management.RuntimeMXBean;
 
+import static java.lang.Integer.parseInt;
 import static java.lang.String.valueOf;
 import static java.lang.management.ManagementFactory.getRuntimeMXBean;
 
@@ -41,7 +42,7 @@ public class LocalVirtualMachineTemplate extends VirtualMachineTemplate {
         int index = name.indexOf('@');
         if (index > -1) {
             String processIdValue = name.substring(0, index);
-            processId = Integer.parseInt(processIdValue);
+            processId = parseInt(processIdValue);
         }
         return processId;
     }

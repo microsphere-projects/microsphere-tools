@@ -30,6 +30,7 @@ import static io.microsphere.util.SystemUtils.IS_OS_WINDOWS;
 import static io.microsphere.util.SystemUtils.JAVA_SPECIFICATION_VERSION;
 import static io.microsphere.util.os.windows.Base64.altBase64ToByteArray;
 import static io.microsphere.util.os.windows.Base64.byteArrayToAltBase64;
+import static java.lang.Class.forName;
 import static java.lang.Integer.parseInt;
 import static java.lang.Integer.toHexString;
 import static java.lang.System.arraycopy;
@@ -116,7 +117,7 @@ public final class WindowsRegistry {
     static {
         String className = "java.util.prefs.WindowsPreferences";
         try {
-            windowsPreferencesType = Class.forName(className);
+            windowsPreferencesType = forName(className);
             WindowsRegOpenKey = findMethod("WindowsRegOpenKey", int.class, byte[].class, int.class);
             WindowsRegCloseKey = findMethod("WindowsRegCloseKey", int.class);
             WindowsRegCreateKeyEx = findMethod("WindowsRegCreateKeyEx", int.class, byte[].class);

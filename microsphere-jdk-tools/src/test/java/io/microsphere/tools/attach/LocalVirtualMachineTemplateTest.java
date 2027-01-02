@@ -16,7 +16,6 @@
  */
 package io.microsphere.tools.attach;
 
-import com.sun.jdi.Bootstrap;
 import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.VirtualMachineManager;
 import com.sun.jdi.connect.Connector;
@@ -28,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.List;
 
+import static com.sun.jdi.Bootstrap.virtualMachineManager;
 import static com.sun.tools.attach.VirtualMachine.list;
 import static java.lang.Integer.parseInt;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,7 +63,7 @@ public class LocalVirtualMachineTemplateTest {
 
     @Test
     public void testAllConnectors() {
-        VirtualMachineManager virtualMachineManager = Bootstrap.virtualMachineManager();
+        VirtualMachineManager virtualMachineManager = virtualMachineManager();
         List<Connector> allConnectors = virtualMachineManager.allConnectors();
         List<VirtualMachine> connectedVirtualMachines = virtualMachineManager.connectedVirtualMachines();
         assertFalse(allConnectors.isEmpty());
